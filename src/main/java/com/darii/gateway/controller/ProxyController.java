@@ -1,14 +1,19 @@
 package com.darii.gateway.controller;
 
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.RestClient;
 
 import jakarta.servlet.http.HttpServletRequest;
+import lombok.RequiredArgsConstructor;
 
 @RestController
+@RequiredArgsConstructor
 public class ProxyController {
     private static final String BASE_URL = "http://localhost:8081/";
     private static final String PREFIX = "/echo";
+    private final RestClient restClient;
 
     @RequestMapping(PREFIX + "/**")
     public String echoCheck(HttpServletRequest request) {
@@ -22,6 +27,8 @@ public class ProxyController {
             requestUrl += "?" + request.getQueryString();
         }
 
-        return requestUrl;
+        ResponseEntity<String> response = restClient.get().uri(requestUrl).retrieve().toEntity(String.class);
+
+        return response.getBody();
     }
 }

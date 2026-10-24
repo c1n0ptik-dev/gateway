@@ -8,6 +8,8 @@ import org.apache.hc.client5.http.impl.io.PoolingHttpClientConnectionManager;
 import org.apache.hc.core5.util.Timeout;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.client.HttpComponentsClientHttpRequestFactory;
+import org.springframework.web.client.RestClient;
 
 @Configuration
 public class HttpConfiguration {
@@ -49,5 +51,18 @@ public class HttpConfiguration {
                 .setDefaultRequestConfig(config).build();
 
         return client;
+    }
+
+    /**
+     * Converted apache custom settings into a RestClient params using the factory.
+     * 
+     * @param httpClient the configured Apache client.
+     * @return the rest client which perform the operations.
+     */
+
+    @Bean
+    public RestClient restClient(CloseableHttpClient httpClient) {
+        HttpComponentsClientHttpRequestFactory factory = new HttpComponentsClientHttpRequestFactory(httpClient);
+        return RestClient.builder().requestFactory(factory).build();
     }
 }
