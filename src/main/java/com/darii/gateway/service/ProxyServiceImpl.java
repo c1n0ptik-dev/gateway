@@ -1,13 +1,11 @@
 package com.darii.gateway.service;
 
-import java.util.Set;
-
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
-import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
+import org.springframework.web.client.RestClient.RequestBodySpec;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -16,24 +14,26 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProxyServiceImpl implements ProxyService {
 
-    private static final Set<String> SKIP_HEADERS = Set.of("connection", "keep-alive", "transfer-encoding",
-            "te", "upgrade", "proxy-authorization", "proxy-authenticate", "trailer", "host", "content-length");
-
     private final UrlFormatService urlFormatService;
+    private final HeadersFilterService headersFilterService;
     private final RestClient restClient;
 
-    public String forwardRequest(HttpServletRequest request, MultiValueMap<String, String> headers) {
+    public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request, HttpHeaders headers,
+            byte[] body) {
         String formattedUrl = urlFormatService.formatUrl(request);
 
-        headers.keySet().removeIf(h -> SKIP_HEADERS.contains(h.toLowerCase()));
+        HttpHeaders requestHeaders = headersFilterService.cleanHeaders(headers);
 
-        HttpHeaders httpHeaders = HttpHeaders.copyOf(headers);
+        RequestBodySpec requestSpec = restClient.method(HttpMethod.valueOf(request.getMethod())).uri(
+                formattedUrl).headers(values -> values.addAll(requestHeaders));
 
-        ResponseEntity<String> response = restClient.method(HttpMethod.valueOf(request.getMethod())).uri(
-                formattedUrl).headers(values -> values.addAll(httpHeaders))
-                .retrieve().toEntity(String.class);
+        if (body != null) {
+            requestSpec.body(body);
+        }
 
-        return response.getBody();
+        return requestSpec.exchange((req, res) -> ResponseEntity
+                .status(res.getStatusCode()).headers(headersFilterService.cleanHeaders(res.getHeaders()))
+                .body(res.bodyTo(byte[].class)));
     }
 
 }
