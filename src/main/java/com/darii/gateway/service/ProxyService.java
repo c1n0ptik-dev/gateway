@@ -1,9 +1,11 @@
 package com.darii.gateway.service;
 
-import org.springframework.util.MultiValueMap;
-
+import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpHeaders;
 import jakarta.servlet.http.HttpServletRequest;
 
 public interface ProxyService {
-    String forwardRequest(HttpServletRequest request, MultiValueMap<String, String> headers);
+    ResponseEntity<byte[]> forwardRequest(HttpServletRequest request,
+            HttpHeaders headers,
+            byte[] body);
 }

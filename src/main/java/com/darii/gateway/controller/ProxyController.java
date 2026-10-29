@@ -1,6 +1,9 @@
 package com.darii.gateway.controller;
 
-import org.springframework.util.MultiValueMap;
+import org.springframework.http.HttpHeaders;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
@@ -16,9 +19,10 @@ public class ProxyController {
     private final ProxyService proxyService;
 
     @RequestMapping("/echo/**")
-    public String forwardRequest(HttpServletRequest request,
-            @RequestHeader(required = false) MultiValueMap<String, String> headers) {
-        String response = proxyService.forwardRequest(request, headers);
+    public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request,
+            @RequestHeader(required = false) HttpHeaders headers,
+            @RequestBody(required = false) byte[] body) {
+        ResponseEntity<byte[]> response = proxyService.forwardRequest(request, headers, body);
 
         return response;
     }
