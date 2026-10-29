@@ -18,8 +18,6 @@ public class UrlFormatService {
             formattedUrl += request.getRequestURI().substring(1);
         }
 
-        System.out.println(formattedUrl);
-
         if (request.getQueryString() != null) {
             formattedUrl += "?" + request.getQueryString();
         }
