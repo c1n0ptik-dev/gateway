@@ -11,3 +11,14 @@ Setup choice:
 4. Connect request timeout 5s: waiting for free slot from the pool. 
 5. Response 5s: time gap between data packates. Prevents blocking a connection if there is a server-side issue. 
 
+### 2. Forward Request Structure - Pass the necessary data only.
+The incoming request is modified in order to send only the necessary information without modifying the core. 
+
+1. Removed headers: 
+
+* Hop-by-hop (connection, keep-alive, transfer-encoding, te, trailer, upgrade): they describe a single connection.
+* Proxy credentials (proxy-authorization, proxy-authenticate): they are meant for the gateway itself, and forwarding them would leak them downstream.
+* Recomputed (host, content-length): the HTTP client sets them correctly for the new request.
+
+2. Body is passed as an array of bytes, to forward all the information unchanged, that could get lost during the encoding.
+3. Http method is not modified, because modifing it will change what the endpoint does. 
