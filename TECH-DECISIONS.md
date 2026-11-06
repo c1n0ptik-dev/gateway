@@ -22,3 +22,14 @@ The incoming request is modified in order to send only the necessary information
 
 2. Body is passed as an array of bytes, to forward all the information unchanged, that could get lost during the encoding.
 3. Http method is not modified, because modifing it will change what the endpoint does. 
+
+### 3. application.yml - Routes defined in configuration.
+All route configuration was moved from the code into an application.yml file, so routes can change without touching the core.
+
+1. Configuration over code:
+
+* No recompile: adding or changing a route is a config change, not a code change.
+* Per-environment routes: each environment (dev, Docker) can define its own routes.
+
+2. GatewayProperties is bound from the yml file using @ConfigurationProperties and registered as a bean, so it can be injected into any other bean.
+3. RouteDefinition was introduced to hold the fields each route needs.
