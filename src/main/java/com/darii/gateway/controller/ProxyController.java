@@ -18,7 +18,7 @@ import lombok.RequiredArgsConstructor;
 public class ProxyController {
     private final ProxyService proxyService;
 
-    @RequestMapping("/echo/**")
+    @RequestMapping("/**")
     public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request,
             @RequestHeader(required = false) HttpHeaders headers,
             @RequestBody(required = false) byte[] body) {
