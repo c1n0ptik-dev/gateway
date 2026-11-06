@@ -1,11 +1,15 @@
 package com.darii.gateway.service;
 
+import java.util.Optional;
+
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpMethod;
 import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClient.RequestBodySpec;
+
+import com.darii.gateway.model.RouteDefinition;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -17,23 +21,31 @@ public class ProxyServiceImpl implements ProxyService {
     private final UrlFormatService urlFormatService;
     private final HeadersFilterService headersFilterService;
     private final RestClient restClient;
+    private final RouteResolver routeResolver;
 
     public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request, HttpHeaders headers,
             byte[] body) {
-        String formattedUrl = urlFormatService.formatUrl(request);
+        Optional<RouteDefinition> route = routeResolver.findRoute(request.getRequestURI());
 
-        HttpHeaders requestHeaders = headersFilterService.cleanHeaders(headers);
+        if (!route.isEmpty()) {
+            String formattedUrl = urlFormatService.formatUrl(request, route.get().uri());
 
-        RequestBodySpec requestSpec = restClient.method(HttpMethod.valueOf(request.getMethod())).uri(
-                formattedUrl).headers(values -> values.addAll(requestHeaders));
+            HttpHeaders requestHeaders = headersFilterService.cleanHeaders(headers);
 
-        if (body != null) {
-            requestSpec.body(body);
+            RequestBodySpec requestSpec = restClient.method(HttpMethod.valueOf(request.getMethod())).uri(
+                    formattedUrl).headers(values -> values.addAll(requestHeaders));
+
+            if (body != null) {
+                requestSpec.body(body);
+            }
+
+            return requestSpec.exchange((req, res) -> ResponseEntity
+                    .status(res.getStatusCode()).headers(headersFilterService.cleanHeaders(res.getHeaders()))
+                    .body(res.bodyTo(byte[].class)));
+        } else {
+            return ResponseEntity.status(404).build();
         }
 
-        return requestSpec.exchange((req, res) -> ResponseEntity
-                .status(res.getStatusCode()).headers(headersFilterService.cleanHeaders(res.getHeaders()))
-                .body(res.bodyTo(byte[].class)));
     }
 
 }
