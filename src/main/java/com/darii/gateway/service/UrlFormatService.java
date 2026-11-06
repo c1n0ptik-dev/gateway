@@ -11,7 +11,7 @@ public class UrlFormatService {
         String formattedUrl = baseUri;
 
         if (request.getRequestURI().length() > 1) {
-            formattedUrl += request.getRequestURI().substring(1);
+            formattedUrl += request.getRequestURI();
         }
 
         if (request.getQueryString() != null) {

@@ -29,7 +29,6 @@ public class ProxyServiceImpl implements ProxyService {
 
         if (!route.isEmpty()) {
             String formattedUrl = urlFormatService.formatUrl(request, route.get().uri());
-
             HttpHeaders requestHeaders = headersFilterService.cleanHeaders(headers);
 
             RequestBodySpec requestSpec = restClient.method(HttpMethod.valueOf(request.getMethod())).uri(
