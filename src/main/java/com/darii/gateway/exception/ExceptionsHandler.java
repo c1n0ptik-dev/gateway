@@ -5,6 +5,7 @@ import java.sql.Timestamp;
 import java.time.LocalDateTime;
 import java.util.logging.Logger;
 
+import org.apache.coyote.BadRequestException;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
@@ -38,8 +39,20 @@ public class ExceptionsHandler {
                 request.getRequestURI());
     }
 
+    @ExceptionHandler(BadRequestException.class)
+    public ResponseEntity<ErrorResponse> handleBadRequestException(BadRequestException ex, HttpServletRequest request) {
+        return createResponseEntity(500, "Invalid request", "Incorrect data input", request.getRequestURI());
+    }
+
+    @ExceptionHandler(EmailRegisteredException.class)
+    public ResponseEntity<ErrorResponse> handeEmailRegisteredException(EmailRegisteredException ex,
+            HttpServletRequest request) {
+        return createResponseEntity(409, "Registration error", "Email " + ex.getMessage() + " is already registered",
+                request.getRequestURI());
+    }
+
     @ExceptionHandler(Exception.class)
-    public ResponseEntity<ErrorResponse> handeException(Exception ex, HttpServletRequest request) {
+    public ResponseEntity<ErrorResponse> handleException(Exception ex, HttpServletRequest request) {
         logger.warning(ex.getMessage());
         return createResponseEntity(500, "Error", "Unhandled error occured", request.getRequestURI());
     }
@@ -50,5 +63,4 @@ public class ExceptionsHandler {
 
         return ResponseEntity.status(status).body(errorResponse);
     }
-
 }

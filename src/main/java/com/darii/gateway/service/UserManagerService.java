@@ -1,0 +1,28 @@
+package com.darii.gateway.service;
+
+import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.stereotype.Service;
+
+import com.darii.gateway.entity.UserEntity;
+import com.darii.gateway.exception.EmailRegisteredException;
+import com.darii.gateway.model.User;
+import com.darii.gateway.repository.UserRepository;
+import com.darii.gateway.service.helper.UserMapper;
+
+import lombok.RequiredArgsConstructor;
+
+@Service
+@RequiredArgsConstructor
+public class UserManagerService {
+    private final UserRepository userRepository;
+    private final UserMapper userMapper;
+
+    public void save(User user) {
+        try {
+            UserEntity userEntity = userMapper.toEntity(user);
+            userRepository.save(userEntity);
+        } catch (DataIntegrityViolationException ex) {
+            throw new EmailRegisteredException(user.getEmail());
+        }
+    }
+}
