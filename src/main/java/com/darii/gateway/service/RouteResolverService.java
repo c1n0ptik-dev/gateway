@@ -9,7 +9,7 @@ import lombok.RequiredArgsConstructor;
 
 @Service
 @RequiredArgsConstructor
-public class RouteResolver {
+public class RouteResolverService {
     private final GatewayProperties gatewayProperties;
 
     public RouteDefinition findRoute(String requestUri) {

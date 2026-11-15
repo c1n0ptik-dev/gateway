@@ -7,6 +7,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClient.RequestBodySpec;
 import com.darii.gateway.model.RouteDefinition;
+import com.darii.gateway.service.interfaces.ProxyService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +19,7 @@ public class ProxyServiceImpl implements ProxyService {
     private final UrlFormatService urlFormatService;
     private final HeadersFilterService headersFilterService;
     private final RestClient restClient;
-    private final RouteResolver routeResolver;
+    private final RouteResolverService routeResolver;
 
     public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request, HttpHeaders headers,
             byte[] body) {

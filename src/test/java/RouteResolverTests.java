@@ -4,7 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import java.util.List;
 
 import com.darii.gateway.model.RouteDefinition;
-import com.darii.gateway.service.RouteResolver;
+import com.darii.gateway.service.RouteResolverService;
 import org.junit.jupiter.api.Test;
 
 import com.darii.gateway.exception.RouteNotFoundException;
@@ -78,9 +78,9 @@ public class RouteResolverTests {
         assertEquals("echo_long", result.id());
     }
 
-    private RouteResolver createRouteResolver(List<RouteDefinition> routes) {
+    private RouteResolverService createRouteResolver(List<RouteDefinition> routes) {
         GatewayProperties props = new GatewayProperties(routes);
-        RouteResolver routeResolver = new RouteResolver(props);
+        RouteResolverService routeResolver = new RouteResolverService(props);
 
         return routeResolver;
     }

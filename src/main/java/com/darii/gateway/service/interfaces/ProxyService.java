@@ -1,4 +1,4 @@
-package com.darii.gateway.service;
+package com.darii.gateway.service.interfaces;
 
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.HttpHeaders;
