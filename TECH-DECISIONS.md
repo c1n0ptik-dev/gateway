@@ -33,3 +33,8 @@ All route configuration was moved from the code into an application.yml file, so
 
 2. GatewayProperties is bound from the yml file using @ConfigurationProperties and registered as a bean, so it can be injected into any other bean.
 3. RouteDefinition was introduced to hold the fields each route needs.
+
+### 4. Authentication & Authorization
+* For a learning purpose I chose to use only a spring-security-crypto module out of the whole spring-security library. 
+* Trade offs: in production I would use Spring Security, since it is tested and allows a lot of configuration possibilities. 
+* BCrypt over SHA-256: SHA-256 is desinged to be very fast, which is not good for passwords, because cpu can try billion guesses per second. Meanwhile BCrypt was desinged to be slow and also includes salt. 
