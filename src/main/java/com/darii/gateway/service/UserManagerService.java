@@ -1,5 +1,7 @@
 package com.darii.gateway.service;
 
+import java.sql.SQLException;
+
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
 
@@ -16,13 +18,21 @@ import lombok.RequiredArgsConstructor;
 public class UserManagerService {
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final String SQL_CONSTRAINT_CODE = "23505";
 
     public void save(User user) {
         try {
             UserEntity userEntity = userMapper.toEntity(user);
-            userRepository.save(userEntity);
+            userRepository.saveAndFlush(userEntity);
         } catch (DataIntegrityViolationException ex) {
-            throw new EmailRegisteredException(user.getEmail());
+            if (ex.getMostSpecificCause() instanceof SQLException sqlEx) {
+
+                if ((SQL_CONSTRAINT_CODE).equals(sqlEx.getSQLState())) {
+                    throw new EmailRegisteredException(user.getEmail());
+                }
+            }
+            throw ex;
+
         }
     }
 }
