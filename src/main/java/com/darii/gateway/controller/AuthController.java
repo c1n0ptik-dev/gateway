@@ -6,6 +6,8 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import com.darii.gateway.model.DTO.LoginRequest;
+import com.darii.gateway.model.DTO.LoginResponse;
 import com.darii.gateway.model.DTO.RegisterRequest;
 import com.darii.gateway.service.interfaces.AuthService;
 
@@ -19,7 +21,12 @@ public class AuthController {
     private final AuthService authService;
 
     @PostMapping("/register")
-    public ResponseEntity<Void> register(@RequestBody @Valid RegisterRequest userRequest) {
-        return authService.register(userRequest);
+    public ResponseEntity<Void> register(@RequestBody @Valid RegisterRequest registerRequest) {
+        return authService.register(registerRequest);
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest) {
+        return authService.login(loginRequest);
     }
 }

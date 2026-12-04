@@ -19,7 +19,7 @@ public class UserMapper {
         if (userEntity == null) {
             return null;
         }
-        return User.builder().email(userEntity.getEmail())
+        return User.builder().id(userEntity.getId()).email(userEntity.getEmail())
                 .hashedPassword(userEntity.getHashedPassword()).build();
     }
 }

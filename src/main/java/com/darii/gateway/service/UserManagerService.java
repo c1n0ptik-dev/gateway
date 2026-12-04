@@ -1,6 +1,7 @@
 package com.darii.gateway.service;
 
 import java.sql.SQLException;
+import java.util.Optional;
 
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Service;
@@ -34,5 +35,15 @@ public class UserManagerService {
             throw ex;
 
         }
+    }
+
+    public User findByEmail(String email) {
+        Optional<UserEntity> userEntity = userRepository.findByEmail(email);
+
+        if (userEntity.isEmpty()) {
+            throw new RuntimeException();
+        }
+
+        return userMapper.toUser(userEntity.get());
     }
 }
