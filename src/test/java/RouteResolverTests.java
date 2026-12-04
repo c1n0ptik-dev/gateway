@@ -7,8 +7,8 @@ import com.darii.gateway.model.RouteDefinition;
 import com.darii.gateway.service.RouteResolverService;
 import org.junit.jupiter.api.Test;
 
+import com.darii.gateway.config.property.GatewayProperties;
 import com.darii.gateway.exception.RouteNotFoundException;
-import com.darii.gateway.model.GatewayProperties;
 
 public class RouteResolverTests {
 

@@ -2,8 +2,8 @@ package com.darii.gateway.service;
 
 import org.springframework.stereotype.Service;
 
+import com.darii.gateway.config.property.GatewayProperties;
 import com.darii.gateway.exception.RouteNotFoundException;
-import com.darii.gateway.model.GatewayProperties;
 import com.darii.gateway.model.RouteDefinition;
 import lombok.RequiredArgsConstructor;
 
