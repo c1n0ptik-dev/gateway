@@ -22,3 +22,9 @@ gateway:
     - id: echo
       prefix: /echo
       uri: http://localhost:8081
+
+jwt:
+  secret: ${JWT_SECRET}
+  issuer: darii-gateway
+  expiration: 1h
+
