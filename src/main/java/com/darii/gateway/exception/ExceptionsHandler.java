@@ -51,6 +51,11 @@ public class ExceptionsHandler {
                 request.getRequestURI());
     }
 
+    @ExceptionHandler(InvalidTokenException.class)
+    public ResponseEntity<ErrorResponse> handleInvalidTokenException(Exception ex, HttpServletRequest request) {
+        return createResponseEntity(401, "Invalid token", "Token is not valid.", request.getRequestURI());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> handleException(Exception ex, HttpServletRequest request) {
         logger.warning(ex.getMessage());
