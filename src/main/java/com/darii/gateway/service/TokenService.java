@@ -49,7 +49,7 @@ public class TokenService {
 
         try {
             String sub = jwtParser.parseSignedClaims(token).getPayload().getSubject();
-            if (sub == null) {
+            if (sub.isBlank()) {
                 throw new InvalidTokenException("No sub");
             }
 
