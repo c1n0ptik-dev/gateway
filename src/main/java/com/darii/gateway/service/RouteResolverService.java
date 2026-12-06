@@ -3,7 +3,6 @@ package com.darii.gateway.service;
 import org.springframework.stereotype.Service;
 
 import com.darii.gateway.config.property.GatewayProperties;
-import com.darii.gateway.exception.RouteNotFoundException;
 import com.darii.gateway.model.RouteDefinition;
 import lombok.RequiredArgsConstructor;
 
@@ -25,9 +24,6 @@ public class RouteResolverService {
             }
         }
 
-        if (result == null) {
-            throw new RouteNotFoundException(requestUri);
-        }
         return result;
     }
 }

@@ -15,7 +15,7 @@ public class RouteResolverTests {
     @Test
     void findRoute_EchoRequestTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_1", "/echo", "http://locahost:echo_port"));
+                new RouteDefinition("echo_1", "/echo", "http://locahost:echo_port", true));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo");
@@ -26,7 +26,7 @@ public class RouteResolverTests {
     @Test
     void findRoute_InvalidUriTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_2", "/echo", "http://locahost:echo_port"));
+                new RouteDefinition("echo_2", "/echo", "http://locahost:echo_port", true));
 
         var routeResolver = createRouteResolver(routes);
 
@@ -38,7 +38,7 @@ public class RouteResolverTests {
     @Test
     void findRoute_EchoLongerRequestUriTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_3", "/echo", "http://locahost:echo_port"));
+                new RouteDefinition("echo_3", "/echo", "http://locahost:echo_port", true));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo/something");
@@ -50,9 +50,11 @@ public class RouteResolverTests {
     @Test
     void findRoute_NoValidRouteMatch() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("job", "/job", "http://locahost:job_port"),
-                new RouteDefinition("time", "/time", "http://locahost:time_port"),
-                new RouteDefinition("stats", "/stats", "http://locahost:stats_port"));
+                new RouteDefinition("job", "/job", "http://locahost:job_port",
+                        true),
+                new RouteDefinition("time", "/time", "http://locahost:time_port",
+                        true),
+                new RouteDefinition("stats", "/stats", "http://locahost:stats_port", true));
 
         var routeResolver = createRouteResolver(routes);
 
@@ -64,11 +66,13 @@ public class RouteResolverTests {
     @Test
     void findRoute_MultipleRoutesMatches() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_short", "/echo", "http://locahost:echo_port"),
+                new RouteDefinition("echo_short", "/echo", "http://locahost:echo_port",
+                        true),
                 new RouteDefinition("echo_long", "/echo/close/123",
-                        "http://locahost:echo_port"),
+                        "http://locahost:echo_port",
+                        true),
                 new RouteDefinition("echo_middle", "/echo/close",
-                        "http://locahost:echo_port"));
+                        "http://locahost:echo_port", true));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo/close/123/456");
