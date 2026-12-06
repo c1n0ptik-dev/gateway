@@ -53,7 +53,15 @@ public class ExceptionsHandler {
 
     @ExceptionHandler(InvalidTokenException.class)
     public ResponseEntity<ErrorResponse> handleInvalidTokenException(Exception ex, HttpServletRequest request) {
+        logger.warning(ex.getMessage());
         return createResponseEntity(401, "Invalid token", "Token is not valid.", request.getRequestURI());
+    }
+
+    @ExceptionHandler(BadCredentialsExcepiton.class)
+    public ResponseEntity<ErrorResponse> handleInvalidCredentialsException(Exception ex, HttpServletRequest request) {
+        logger.warning(ex.getMessage());
+        return createResponseEntity(401, "Invalid credentials", "Credentials are not valid " + ex.getMessage(),
+                request.getRequestURI());
     }
 
     @ExceptionHandler(Exception.class)
