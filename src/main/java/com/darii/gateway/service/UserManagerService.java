@@ -33,7 +33,6 @@ public class UserManagerService {
                 }
             }
             throw ex;
-
         }
     }
 
@@ -41,7 +40,7 @@ public class UserManagerService {
         Optional<UserEntity> userEntity = userRepository.findByEmail(email);
 
         if (userEntity.isEmpty()) {
-            throw new RuntimeException();
+            return null;
         }
 
         return userMapper.toUser(userEntity.get());
