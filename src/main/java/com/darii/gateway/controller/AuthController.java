@@ -22,11 +22,12 @@ public class AuthController {
 
     @PostMapping("/register")
     public ResponseEntity<Void> register(@RequestBody @Valid RegisterRequest registerRequest) {
-        return authService.register(registerRequest);
+        authService.register(registerRequest);
+        return ResponseEntity.status(201).build();
     }
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponse> login(@RequestBody @Valid LoginRequest loginRequest) {
-        return authService.login(loginRequest);
+        return ResponseEntity.status(200).body(authService.login(loginRequest));
     }
 }
