@@ -43,5 +43,6 @@ All route configuration was moved from the code into an application.yml file, so
 * For a learning purpose I chose to use only a spring-security-crypto module out of the whole spring-security library. 
 * Trade offs: in production I would use Spring Security, since it is tested and allows a lot of configuration possibilities. 
 * BCrypt over SHA-256: SHA-256 is desinged to be very fast, which is not good for passwords, because cpu can try billion guesses per second. Meanwhile BCrypt was desinged to be slow and also includes salt. 
+* Timing defense: to avoid account enumeration I chose to return the same exception response for both invalid password and account does not exists. However the attacker can measure the proccessing time and since passwords validation takes more than db access it can reveal which emails are registered. Therefore it was introduced a dummyHash and if the account does not exists it still runs encoder.matches() to make both paths take the same time. 
 
 
