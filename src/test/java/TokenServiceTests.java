@@ -2,7 +2,6 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.time.Clock;
 import java.time.Duration;
@@ -18,9 +17,6 @@ import com.darii.gateway.config.property.JwtProperties;
 import com.darii.gateway.exception.InvalidTokenException;
 import com.darii.gateway.model.User;
 import com.darii.gateway.service.TokenService;
-
-import io.jsonwebtoken.io.Decoders;
-import io.jsonwebtoken.io.Encoders;
 
 public class TokenServiceTests {
 
