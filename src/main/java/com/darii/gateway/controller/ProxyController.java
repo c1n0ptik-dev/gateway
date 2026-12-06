@@ -19,8 +19,8 @@ public class ProxyController {
 
     @RequestMapping("/echo")
     public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request,
-            @RequestHeader(required = false) HttpHeaders headers,
-            @RequestBody(required = false) byte[] body) {
+            @RequestBody(required = false) byte[] body,
+            @RequestHeader HttpHeaders headers) {
         ResponseEntity<byte[]> response = proxyService.forwardRequest(request, headers, body);
 
         return response;
