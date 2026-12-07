@@ -89,4 +89,8 @@ public class AuthFilter extends OncePerRequestFilter {
         return response;
     }
 
+    public String getRequestRoute() {
+        return REQUEST_ROUTE;
+    }
+
 }
