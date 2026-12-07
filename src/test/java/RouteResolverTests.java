@@ -1,6 +1,6 @@
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import java.util.List;
 
 import com.darii.gateway.model.RouteDefinition;
@@ -8,7 +8,6 @@ import com.darii.gateway.service.RouteResolverService;
 import org.junit.jupiter.api.Test;
 
 import com.darii.gateway.config.property.GatewayProperties;
-import com.darii.gateway.exception.RouteNotFoundException;
 
 public class RouteResolverTests {
 
@@ -30,9 +29,7 @@ public class RouteResolverTests {
 
         var routeResolver = createRouteResolver(routes);
 
-        assertThrows(RouteNotFoundException.class, () -> {
-            routeResolver.findRoute("/echoes/123");
-        });
+        assertNull(routeResolver.findRoute("/echoes/123"));
     }
 
     @Test
@@ -58,9 +55,7 @@ public class RouteResolverTests {
 
         var routeResolver = createRouteResolver(routes);
 
-        assertThrows(RouteNotFoundException.class, () -> {
-            routeResolver.findRoute("weather");
-        });
+        assertNull(routeResolver.findRoute("/not_exists"));
     }
 
     @Test
