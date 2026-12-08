@@ -40,32 +40,33 @@ public class AuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         RouteDefinition route = routeResolverService.findRoute(request.getRequestURI());
+        String sub = null;
 
         if (route == null) {
-            errorReponse("No route found for this path", request.getRequestURI(), HttpStatus.NOT_FOUND,
+            errorResponse("No route found for this path", request.getRequestURI(), HttpStatus.NOT_FOUND,
                     response);
             return;
         }
 
         if (!route.publicRoute()) {
             String header = request.getHeader("Authorization");
-            String sub = "";
 
             if (header == null || !header.startsWith(PREFIX)) {
-                errorReponse("Missing or invalid token", request.getRequestURI(), HttpStatus.UNAUTHORIZED, response);
+                errorResponse("Missing or invalid token", request.getRequestURI(), HttpStatus.UNAUTHORIZED, response);
                 return;
             }
 
             String jwt = header.substring(PREFIX.length());
 
             try {
-
                 sub = tokenService.parse(jwt);
             } catch (InvalidTokenException ex) {
-                errorReponse("Missing or invalid token", request.getRequestURI(), HttpStatus.UNAUTHORIZED, response);
+                errorResponse("Missing or invalid token", request.getRequestURI(), HttpStatus.UNAUTHORIZED, response);
                 return;
             }
         }
+
+        request = new RequestWrapper(request, sub);
 
         request.setAttribute(REQUEST_ROUTE, route);
         filterChain.doFilter(request, response);
@@ -73,10 +74,14 @@ public class AuthFilter extends OncePerRequestFilter {
 
     @Override
     public boolean shouldNotFilter(HttpServletRequest request) {
-        return request.getRequestURI().startsWith(AUTH_ROUTE);
+        if (request.getRequestURI().startsWith(AUTH_ROUTE)) {
+            request = new RequestWrapper(request, null);
+            return true;
+        }
+        return false;
     }
 
-    private HttpServletResponse errorReponse(String message, String path, HttpStatus status,
+    private HttpServletResponse errorResponse(String message, String path, HttpStatus status,
             HttpServletResponse response)
             throws IOException {
 

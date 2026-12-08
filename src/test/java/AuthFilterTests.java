@@ -24,6 +24,7 @@ import com.darii.gateway.model.RouteDefinition;
 import com.darii.gateway.service.RouteResolverService;
 import com.darii.gateway.service.TokenService;
 
+import jakarta.servlet.http.HttpServletRequest;
 import tools.jackson.databind.json.JsonMapper;
 
 public class AuthFilterTests {
@@ -77,6 +78,8 @@ public class AuthFilterTests {
         authFilter.doFilter(request, response, filterChain);
 
         RouteDefinition route = (RouteDefinition) request.getAttribute(authFilter.getRequestRoute());
+        HttpServletRequest forwarded = (HttpServletRequest) filterChain.getRequest();
+        assertNull(forwarded.getHeader("X-User-Id"));
         assertEquals("/uri2", route.uri());
         assertNotNull(filterChain.getRequest());
     }
@@ -99,7 +102,7 @@ public class AuthFilterTests {
     }
 
     @Test
-    public void doFilterInternal_inlvalidToken() throws Exception {
+    public void doFilterInternal_invalidToken() throws Exception {
         TokenService tokenService = Mockito.mock(TokenService.class);
         when(tokenService.parse(any(String.class))).thenThrow(InvalidTokenException.class);
 
@@ -135,6 +138,8 @@ public class AuthFilterTests {
 
         verify(tokenService).parse("something");
         RouteDefinition route = (RouteDefinition) request.getAttribute(authFilter.getRequestRoute());
+        HttpServletRequest forwarded = (HttpServletRequest) filterChain.getRequest();
+        assertEquals("1", forwarded.getHeader("X-User-Id"));
         assertEquals("/uri1", route.uri());
         assertNotNull(filterChain.getRequest());
     }
@@ -149,8 +154,9 @@ public class AuthFilterTests {
         MockFilterChain filterChain = new MockFilterChain();
 
         authFilter.doFilter(request, response, filterChain);
-
-        assertNotNull(filterChain.getRequest());
+        HttpServletRequest forwarded = (HttpServletRequest) filterChain.getRequest();
+        assertNotNull(forwarded);
+        assertNull(forwarded.getHeader("X-User-Id"));
     }
 
     private AuthFilter createAuthFilter(TokenService tokenService) {
