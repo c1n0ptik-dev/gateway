@@ -1,6 +1,8 @@
 package com.darii.gateway.service;
 
 import java.util.Locale;
+import java.util.Set;
+
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -10,7 +12,10 @@ import com.darii.gateway.model.User;
 import com.darii.gateway.model.DTO.LoginRequest;
 import com.darii.gateway.model.DTO.LoginResponse;
 import com.darii.gateway.model.DTO.RegisterRequest;
+import com.darii.gateway.model.Enum.Role;
 import com.darii.gateway.service.interfaces.AuthService;
+
+import jakarta.transaction.Transactional;
 
 @Service
 public class AuthServiceImpl implements AuthService {
@@ -32,12 +37,14 @@ public class AuthServiceImpl implements AuthService {
         dummyHash = passwordEncoder.encode(DUMMY_TEXT);
     }
 
+    @Transactional
     public void register(RegisterRequest registerRequest) {
         String formattedEmail = normalizeEmail(registerRequest.email());
 
         String hashedPassword = passwordEncoder.encode(registerRequest.password());
 
-        User user = User.builder().email(formattedEmail).hashedPassword(hashedPassword).build();
+        User user = User.builder().email(formattedEmail).hashedPassword(hashedPassword).roles(Set.of(Role.USER))
+                .build();
 
         userManagerService.save(user);
 
