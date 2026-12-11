@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.sql.Timestamp;
 import java.time.Clock;
 import java.time.Instant;
+import java.util.Collections;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
@@ -11,8 +12,10 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import com.darii.gateway.exception.InvalidTokenException;
+import com.darii.gateway.model.AuthenticatedUser;
 import com.darii.gateway.model.ErrorResponse;
 import com.darii.gateway.model.RouteDefinition;
+import com.darii.gateway.model.Enum.AccessType;
 import com.darii.gateway.service.RouteResolverService;
 import com.darii.gateway.service.TokenService;
 
@@ -40,15 +43,14 @@ public class AuthFilter extends OncePerRequestFilter {
             throws ServletException, IOException {
 
         RouteDefinition route = routeResolverService.findRoute(request.getRequestURI());
-        String sub = null;
+        AuthenticatedUser claims = null;
 
         if (route == null) {
             errorResponse("No route found for this path", request.getRequestURI(), HttpStatus.NOT_FOUND,
                     response);
             return;
         }
-
-        if (!route.publicRoute()) {
+        if (route.accessType() != AccessType.PUBLIC) {
             String header = request.getHeader("Authorization");
 
             if (header == null || !header.startsWith(PREFIX)) {
@@ -59,26 +61,29 @@ public class AuthFilter extends OncePerRequestFilter {
             String jwt = header.substring(PREFIX.length());
 
             try {
-                sub = tokenService.parse(jwt);
+                claims = tokenService.parse(jwt);
+
+                if (route.accessType() == AccessType.ROLES
+                        && Collections.disjoint(claims.roles(), route.roles())) {
+                    errorResponse("Insufficient permissions", request.getRequestURI(), HttpStatus.FORBIDDEN, response);
+                    return;
+                }
+
             } catch (InvalidTokenException ex) {
                 errorResponse("Missing or invalid token", request.getRequestURI(), HttpStatus.UNAUTHORIZED, response);
                 return;
             }
         }
 
-        request = new RequestWrapper(request, sub);
+        HttpServletRequest wrapped = new RequestWrapper(request, claims);
 
-        request.setAttribute(REQUEST_ROUTE, route);
-        filterChain.doFilter(request, response);
+        wrapped.setAttribute(REQUEST_ROUTE, route);
+        filterChain.doFilter(wrapped, response);
     }
 
     @Override
     public boolean shouldNotFilter(HttpServletRequest request) {
-        if (request.getRequestURI().startsWith(AUTH_ROUTE)) {
-            request = new RequestWrapper(request, null);
-            return true;
-        }
-        return false;
+        return request.getRequestURI().startsWith(AUTH_ROUTE);
     }
 
     private HttpServletResponse errorResponse(String message, String path, HttpStatus status,
