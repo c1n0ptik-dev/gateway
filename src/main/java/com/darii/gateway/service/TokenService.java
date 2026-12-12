@@ -45,7 +45,7 @@ public class TokenService {
         Instant now = Instant.now(clock);
 
         String jwt = Jwts.builder().issuedAt(Date.from(now)).subject(user.getId().toString())
-                .claim(JWT_ROLES, List.of(user.getRoles()))
+                .claim(JWT_ROLES, user.getRoles().stream().map((role) -> role.name()).toList())
                 .issuer(jwtProperties.issuer())
                 .expiration(Date.from(now.plus(jwtProperties.expiration())))
                 .signWith(key).compact();
@@ -74,7 +74,7 @@ public class TokenService {
         Object raw = payload.get(JWT_ROLES);
 
         if (!(raw instanceof List<?> list)) {
-            return new HashSet<Role>();
+            return new HashSet<>();
         }
 
         Set<Role> roles = new HashSet<Role>();
