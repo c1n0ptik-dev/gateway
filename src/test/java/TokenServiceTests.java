@@ -10,12 +10,15 @@ import java.time.ZoneOffset;
 import java.util.Base64;
 import java.util.Base64.Decoder;
 import java.util.Base64.Encoder;
+import java.util.Set;
 
 import org.junit.jupiter.api.Test;
 
 import com.darii.gateway.config.property.JwtProperties;
 import com.darii.gateway.exception.InvalidTokenException;
+import com.darii.gateway.model.AuthenticatedUser;
 import com.darii.gateway.model.User;
+import com.darii.gateway.model.Enum.Role;
 import com.darii.gateway.service.TokenService;
 
 public class TokenServiceTests {
@@ -25,8 +28,8 @@ public class TokenServiceTests {
             Duration.ofHours(1));
 
     @Test
-    public void generate_parse_ReturnsIdCorrectly() {
-        User user = User.builder().id(1L).build();
+    public void generate_parse_returnsIdCorrectly() {
+        User user = User.builder().id(1L).roles(Set.of(Role.USER)).build();
 
         Clock now = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
         TokenService issuer = new TokenService(props, now);
@@ -35,14 +38,15 @@ public class TokenServiceTests {
         TokenService validator = new TokenService(props, later);
 
         String token = issuer.generate(user);
-        String id = validator.parse(token);
+        AuthenticatedUser authenticatedUser = (AuthenticatedUser) validator.parse(token);
 
-        assertEquals(user.getId().toString(), id);
+        assertEquals(user.getId().toString(), authenticatedUser.sub());
+        assertEquals(user.getRoles(), authenticatedUser.roles());
     }
 
     @Test
-    public void generate_parse_ExpiredToken() {
-        User user = User.builder().id(1L).build();
+    public void generate_parse_expiredToken() {
+        User user = User.builder().id(1L).roles(Set.of(Role.USER)).build();
 
         Clock now = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
         TokenService issuer = new TokenService(props, now);
@@ -56,8 +60,8 @@ public class TokenServiceTests {
     }
 
     @Test
-    public void generate_parse_InvalidIssuer() {
-        User user = User.builder().id(1L).build();
+    public void generate_parse_invalidIssuer() {
+        User user = User.builder().id(1L).roles(Set.of(Role.USER)).build();
 
         Clock now = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
         TokenService issuer = new TokenService(props, now);
@@ -71,11 +75,11 @@ public class TokenServiceTests {
     }
 
     @Test
-    public void generate_parse_CharChanged() {
+    public void generate_parse_charChanged() {
         Encoder encoder = Base64.getEncoder().withoutPadding();
         Decoder decoder = Base64.getUrlDecoder();
 
-        User user = User.builder().id(1L).build();
+        User user = User.builder().id(1L).roles(Set.of(Role.ADMIN)).build();
 
         Clock now = Clock.fixed(Instant.parse("2026-01-01T12:00:00Z"), ZoneOffset.UTC);
         TokenService issuer = new TokenService(props, now);
@@ -96,7 +100,9 @@ public class TokenServiceTests {
 
         assertNotEquals(token, newToken);
         assertThrows(InvalidTokenException.class, () -> validator.parse(newToken));
-        assertEquals("1", validator.parse(token));
+        AuthenticatedUser authenticatedUser = (AuthenticatedUser) validator.parse(token);
+        assertEquals("1", authenticatedUser.sub());
+        assertEquals(user.getRoles(), authenticatedUser.roles());
     }
 
 }

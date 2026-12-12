@@ -4,6 +4,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import java.util.List;
 
 import com.darii.gateway.model.RouteDefinition;
+import com.darii.gateway.model.Enum.AccessType;
 import com.darii.gateway.service.RouteResolverService;
 import org.junit.jupiter.api.Test;
 
@@ -14,7 +15,8 @@ public class RouteResolverTests {
     @Test
     void findRoute_EchoRequestTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_1", "/echo", "http://locahost:echo_port", true));
+                new RouteDefinition("echo_1", "/echo", "http://locahost:echo_port", AccessType.PUBLIC,
+                        null));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo");
@@ -25,7 +27,9 @@ public class RouteResolverTests {
     @Test
     void findRoute_InvalidUriTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_2", "/echo", "http://locahost:echo_port", true));
+                new RouteDefinition("echo_2", "/echo", "http://locahost:echo_port",
+                        AccessType.PUBLIC,
+                        null));
 
         var routeResolver = createRouteResolver(routes);
 
@@ -35,7 +39,9 @@ public class RouteResolverTests {
     @Test
     void findRoute_EchoLongerRequestUriTest() {
         List<RouteDefinition> routes = List.of(
-                new RouteDefinition("echo_3", "/echo", "http://locahost:echo_port", true));
+                new RouteDefinition("echo_3", "/echo", "http://locahost:echo_port",
+                        AccessType.PUBLIC,
+                        null));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo/something");
@@ -48,10 +54,14 @@ public class RouteResolverTests {
     void findRoute_NoValidRouteMatch() {
         List<RouteDefinition> routes = List.of(
                 new RouteDefinition("job", "/job", "http://locahost:job_port",
-                        true),
+                        AccessType.PUBLIC,
+                        null),
                 new RouteDefinition("time", "/time", "http://locahost:time_port",
-                        true),
-                new RouteDefinition("stats", "/stats", "http://locahost:stats_port", true));
+                        AccessType.PUBLIC,
+                        null),
+                new RouteDefinition("stats", "/stats", "http://locahost:stats_port",
+                        AccessType.PUBLIC,
+                        null));
 
         var routeResolver = createRouteResolver(routes);
 
@@ -62,12 +72,14 @@ public class RouteResolverTests {
     void findRoute_MultipleRoutesMatches() {
         List<RouteDefinition> routes = List.of(
                 new RouteDefinition("echo_short", "/echo", "http://locahost:echo_port",
-                        true),
+                        AccessType.PUBLIC,
+                        null),
                 new RouteDefinition("echo_long", "/echo/close/123",
                         "http://locahost:echo_port",
-                        true),
+                        AccessType.PUBLIC,
+                        null),
                 new RouteDefinition("echo_middle", "/echo/close",
-                        "http://locahost:echo_port", true));
+                        "http://locahost:echo_port", AccessType.PUBLIC, null));
 
         var routeResolver = createRouteResolver(routes);
         var result = routeResolver.findRoute("/echo/close/123/456");
