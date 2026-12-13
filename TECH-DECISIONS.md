@@ -44,5 +44,12 @@ All route configuration was moved from the code into an application.yml file, so
 * Trade offs: in production I would use Spring Security, since it is tested and allows a lot of configuration possibilities. 
 * BCrypt over SHA-256: SHA-256 is desinged to be very fast, which is not good for passwords, because cpu can try billion guesses per second. Meanwhile BCrypt was desinged to be slow and also includes salt. 
 * Timing defense: to avoid account enumeration I chose to return the same exception response for both invalid password and account does not exists. However the attacker can measure the proccessing time and since passwords validation takes more than db access it can reveal which emails are registered. Therefore it was introduced a dummyHash and if the account does not exists it still runs encoder.matches() to make both paths take the same time. 
-
+* Multiple roles per user: a user can hold several roles (e.g. a customer can also become a seller on a marketplace). Implemented as a many-to-many relation between `users` and `roles` through the `users_roles` table, added with a Flyway migration.
+* Roles in the JWT: roles are stored in the token alongside the user id, so no DB lookup is required per request.
+  * Trade-off: if a user's role changes, the old token keeps its access to protected APIs until a new token is issued.
+* **Route access types:**
+  * `PUBLIC`: no token required
+  * `AUTHENTICATED`: any valid JWT
+  * `ROLES`: a valid JWT plus at least one matching role (any-of)
+* **Secure by default:** a missing access type defaults to `AUTHENTICATED`, and invalid combinations are rejected at startup.
 
