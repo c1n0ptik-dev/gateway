@@ -47,9 +47,9 @@ All route configuration was moved from the code into an application.yml file, so
 * Multiple roles per user: a user can hold several roles (e.g. a customer can also become a seller on a marketplace). Implemented as a many-to-many relation between `users` and `roles` through the `users_roles` table, added with a Flyway migration.
 * Roles in the JWT: roles are stored in the token alongside the user id, so no DB lookup is required per request.
   * Trade-off: if a user's role changes, the old token keeps its access to protected APIs until a new token is issued.
-* **Route access types:**
+* Route access types:
   * `PUBLIC`: no token required
   * `AUTHENTICATED`: any valid JWT
   * `ROLES`: a valid JWT plus at least one matching role (any-of)
-* **Secure by default:** a missing access type defaults to `AUTHENTICATED`, and invalid combinations are rejected at startup.
+* Secure by default: a missing access type defaults to `AUTHENTICATED`, and invalid combinations are rejected at startup.
 
