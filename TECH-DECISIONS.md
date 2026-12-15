@@ -53,3 +53,10 @@ All route configuration was moved from the code into an application.yml file, so
   * `ROLES`: a valid JWT plus at least one matching role (any-of)
 * Secure by default: a missing access type defaults to `AUTHENTICATED`, and invalid combinations are rejected at startup.
 
+
+### Docker containerization
+* Multi-stage Dockerfile. The main purpose is to build the project first and then extract only the executable .jar file to the final image. Benchmark testing demonstrated that multistage building needs half of the full project image size (975 MB → 589 MB). 
+* Since application is dependend on the database, I have added health check to make sure that the connection to db is set and it spun up succesfully before the spring-boot application. 
+* All the internal communication between service is done inside single network, therefore only the gateway port is exposed. 
+* Secrets are passed at runtime from a gitignored .env, never baked into the image.
+* Volumes are needed to store the data outside of the containers lifecycle, so data survives docker compose down. 
