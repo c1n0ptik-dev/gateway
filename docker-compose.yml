@@ -3,6 +3,8 @@ services:
   app:
     build: .
     depends_on:
+      redis:
+        condition: service_healthy
       db:
         condition: service_healthy
     environment:
@@ -11,9 +13,17 @@ services:
       DB_USERNAME: postgres
       DB_PASS: ${DB_PASS}
       ECHO_URL: http://echo:8081
+      REDIS_HOST: redis
     ports:
       - "8080:8080"
 
+
+  redis:
+    image: redis:alpine3.22
+    healthcheck:
+      test: ["CMD-SHELL", "redis-cli", "ping"]
+      retries: 5
+      interval: 5s
 
   db:
     image: postgres:17
