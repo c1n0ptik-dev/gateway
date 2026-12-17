@@ -13,6 +13,10 @@ spring:
       ddl-auto: validate
     
     show-sql: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: 6379
 
 server:
   port: 8080
@@ -21,7 +25,7 @@ gateway:
   routes: 
     - id: echo
       prefix: /echo
-      uri: http://localhost:8081
+      uri: ${ECHO_URL:http://localhost:8081} 
       accessType: PUBLIC
 
 jwt:
