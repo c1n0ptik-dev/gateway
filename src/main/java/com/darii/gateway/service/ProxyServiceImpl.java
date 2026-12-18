@@ -16,14 +16,14 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class ProxyServiceImpl implements ProxyService {
 
+    private static final String ROUTE = "requestRoute";
     private final UrlFormatService urlFormatService;
     private final HeadersFilterService headersFilterService;
     private final RestClient restClient;
-    private final RouteResolverService routeResolver;
 
     public ResponseEntity<byte[]> forwardRequest(HttpServletRequest request, HttpHeaders headers,
             byte[] body) {
-        RouteDefinition route = routeResolver.findRoute(request.getRequestURI());
+        RouteDefinition route = (RouteDefinition) request.getAttribute(ROUTE);
 
         String formattedUrl = urlFormatService.formatUrl(request, route.uri());
         HttpHeaders requestHeaders = headersFilterService.cleanHeaders(headers);
