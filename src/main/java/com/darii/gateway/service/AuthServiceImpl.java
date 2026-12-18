@@ -47,7 +47,6 @@ public class AuthServiceImpl implements AuthService {
                 .build();
 
         userManagerService.save(user);
-
     }
 
     public LoginResponse login(LoginRequest loginRequest) {
