@@ -27,6 +27,20 @@ gateway:
       prefix: /echo
       uri: ${ECHO_URL:http://localhost:8081} 
       accessType: PUBLIC
+      window: 2m
+      limit: 50 
+
+  rateLimit:
+    defaults:
+      window: 1m
+      limit: 20
+    auth:
+      ip:
+        window: 60s
+        limit: 30
+      email:
+        window: 30s
+        limit: 5
 
 jwt:
   secret: ${JWT_SECRET}
