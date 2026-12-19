@@ -60,3 +60,15 @@ All route configuration was moved from the code into an application.yml file, so
 * All the internal communication between service is done inside single network, therefore only the gateway port is exposed. 
 * Secrets are passed at runtime from a gitignored .env, never baked into the image.
 * Volumes are needed to store the data outside of the containers lifecycle, so data survives docker compose down. 
+
+### API Rate limiter
+* I have researched multiple common rate limiting algorithms and selected 'Sliding Window Counter'. The main advantage is that fixes the well-known burst problem of fixed window. Also, it scales much better than sliding window log, which requirs to keep track of time requests. However, the main problem is that it assumes rather than tracking exact timestamp therefore can allow burst to slip through for uneven traffic. The calculation.
+<p align="center">
+  <img src="docs/diagrams/Sliding_window_computations.png" alt="Sliding window computations" width="700">
+</p>
+
+* If there are going to run multiple gateways, there must be a source of truth where the counters live, therefore I decided to implement it through a Redis storage. Also, the source of time will be also on the Redis server and called via TIME. 
+* Parameters:  
+  * Key structure: Authenticated: r:{route}:user:{id}:{n}. Non authenticated r:{route}:ip:{ip}:{n}.
+  * Key TTL: equals 2x window size, because use it to compute the limit for the next window only.
+  * Retry-After: set to the window size as a safe upper bound. 
